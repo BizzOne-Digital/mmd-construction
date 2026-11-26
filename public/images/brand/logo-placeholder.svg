@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" role="img" aria-label="MMD Construction">
+  <!-- TEMPORARY PLACEHOLDER. Replace with the original client-supplied logo via Admin > Settings (or public/images/brand/logo.png). -->
+  <g fill="#234572">
+    <path d="M6 66V14h14l10 20 10-20h14v52H42V36l-9 18h-6l-9-18v30z"/>
+    <path d="M20 14h14l10 20 10-20h14v52H56V36l-9 18h-6l-9-18" fill="#696B6D" opacity=".55"/>
+  </g>
+  <text x="80" y="47" font-family="Manrope, Arial, sans-serif" font-weight="800" font-size="40" fill="#234572" letter-spacing="-1">MMD</text>
+  <text x="81" y="66" font-family="Manrope, Arial, sans-serif" font-weight="600" font-size="12.5" fill="#696B6D" letter-spacing="3.2">CONSTRUCTION</text>
+  <path fill="#C92C30" d="M199 54l1.2 2.6 2.4-.9-.6 3.3 2.6-1.4-.2 2.4 2.6.4-2.1 1.7.9 1.4-3 .2.2 2.7h-1.3l.2-2.7-3 .3.9-1.5-2.1-1.7 2.6-.4-.2-2.4 2.6 1.4-.6-3.3 2.4.9z"/>
+</svg>
