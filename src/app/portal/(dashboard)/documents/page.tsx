@@ -14,7 +14,7 @@ export default function PortalDocuments() {
   const { data, loading } = useApi<Doc[]>(`/api/portal/documents?category=${encodeURIComponent(category)}`);
   return (
     <>
-      <PageHeader title="Documents" description="Plans, schedules, reports, contracts, and drawings shared with your account." />
+      <PageHeader title="Tender Documents" description="Drawings, specifications, scopes of work, and addenda for the tenders available to you." />
       <div className="mb-4 flex flex-wrap gap-2">
         {["", ...DOC_CATEGORIES].map((c) => (
           <button key={c || "all"} onClick={() => setCategory(c)} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${category === c ? "border-navy bg-navy text-white" : "border-line bg-white text-ink hover:border-navy"}`}>
@@ -25,7 +25,7 @@ export default function PortalDocuments() {
       {loading && !data ? (
         <SkeletonRows />
       ) : !data?.length ? (
-        <EmptyState title="No documents" message="Documents shared by MMD Construction will appear here." />
+        <EmptyState title="No documents" message="Tender documents posted by MMD Construction will appear here." />
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white shadow-card">
           {data.map((d) => (

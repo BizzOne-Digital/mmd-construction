@@ -14,8 +14,8 @@ export function AccessLinkNotice({ access }: { access: AccessLink }) {
       </p>
       <p className="mt-1 text-emerald-900/80">
         {access.emailed
-          ? "The link was emailed to the customer."
-          : "Email is not configured, so share this link with the customer directly through a secure channel."}{" "}
+          ? "The link was emailed to the trade."
+          : "Email is not configured, so share this link with the trade directly through a secure channel."}{" "}
         It expires in {access.expiresInHours} hours and can only be used once.
       </p>
       <div className="mt-3 flex gap-2">

@@ -27,12 +27,12 @@ export function AuthCard({ title, subtitle, children, portal }: { title: string;
           <div>
             <span className="block h-1 w-14 bg-brand-red" />
             <h2 className="mt-6 max-w-md font-display text-4xl font-extrabold leading-tight">
-              {portal === "admin" ? "Administration Portal" : "Customer Portal"}
+              {portal === "admin" ? "Administration Portal" : "Trade Portal"}
             </h2>
             <p className="mt-4 max-w-md text-slate-300">
               {portal === "admin"
-                ? "Manage website content, inquiries, customers, and project delivery in one place."
-                : "Follow your project's progress, review documents, and message the MMD Construction team."}
+                ? "Manage website content, inquiries, trades, tenders, and bids in one place."
+                : "View open tenders, download drawings and specifications, and submit your bids to MMD Construction."}
             </p>
           </div>
           <p className="text-xs text-slate-400">Secure access · MMD Construction</p>

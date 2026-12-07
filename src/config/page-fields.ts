@@ -18,7 +18,7 @@ As a family-owned and operated general contractor, we remain directly involved t
 const CTA_FIELDS = (heading: string, description: string): FieldDef[] => [
   { key: "heading", label: "Heading", type: "text", default: heading },
   { key: "description", label: "Description", type: "textarea", default: description },
-  { key: "button", label: "Button label", type: "text", default: "Request a Quote" },
+  { key: "button", label: "Button label", type: "text", default: "Let's Discuss Your Project" },
 ];
 
 export const PAGE_DEFS: Record<PageSlug, PageDef> = {
@@ -26,7 +26,7 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
     slug: "home",
     title: "Home",
     path: "/",
-    seoTitle: "ICI General Contractor in the GTA | MMD Construction",
+    seoTitle: "General Contractor in the GTA | MMD Construction",
     seoDescription:
       "MMD Construction is a family-owned industrial, commercial, and institutional (ICI) general contractor serving the Greater Toronto Area and surrounding areas.",
     sections: [
@@ -35,15 +35,15 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
         label: "Hero",
         fields: [
           { key: "eyebrow", label: "Eyebrow", type: "text", default: "Industrial • Commercial • Institutional" },
-          { key: "heading", label: "Heading", type: "text", default: "ICI General Contractor Serving the GTA and Surrounding Areas" },
+          { key: "heading", label: "Heading", type: "text", default: "General Contractor Serving the GTA and Surrounding Areas" },
           {
             key: "description",
             label: "Supporting description",
             type: "textarea",
             default:
-              "A family-owned construction partner delivering practical, cost-effective, and quality-driven construction solutions for industrial, commercial, and institutional clients.",
+              "We build for businesses, developers and property owners across the GTA and surrounding areas. Family-owned since 2008, we remain directly involved in every project from planning through completion.",
           },
-          { key: "primaryCta", label: "Primary button", type: "text", default: "Request a Quote" },
+          { key: "primaryCta", label: "Primary button", type: "text", default: "Let's Discuss Your Project" },
           { key: "secondaryCta", label: "Secondary button", type: "text", default: "Explore Our Services" },
           { key: "image", label: "Hero image (desktop)", type: "image", default: "/images/hero/hero-desktop.webp" },
           { key: "mobileImage", label: "Hero image (mobile)", type: "image", default: "/images/hero/hero-mobile.webp" },
@@ -154,7 +154,7 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
         orderable: true,
         fields: CTA_FIELDS(
           "Let's Build Your Next Project",
-          "Get in touch with MMD Construction to discuss your industrial, commercial, or institutional project in the GTA and surrounding areas.",
+          "Get in touch with MMD Construction to explore the possibilities for your next project.",
         ),
       },
     ],
@@ -312,7 +312,7 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
             label: "Description",
             type: "textarea",
             default:
-              "Every project is quoted individually. Explore our core services below, then request a quote and we will discuss the right approach for your project.",
+              "Every project is quoted individually. Explore our core services below, then get in touch and we will discuss the right approach for your project.",
           },
         ],
       },
@@ -330,9 +330,9 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
     slug: "contact",
     title: "Contact",
     path: "/contact",
-    seoTitle: "Contact & Request a Quote | MMD Construction",
+    seoTitle: "Contact | Let's Discuss Your Project | MMD Construction",
     seoDescription:
-      "Contact MMD Construction in Concord, Ontario to discuss your industrial, commercial, or institutional construction project. Request a quote today.",
+      "Contact MMD Construction in Vaughan, Ontario to discuss your industrial, commercial, or institutional construction project. Let's discuss your project.",
     sections: [
       {
         key: "hero",
@@ -353,7 +353,7 @@ export const PAGE_DEFS: Record<PageSlug, PageDef> = {
         key: "form",
         label: "Quote Form",
         fields: [
-          { key: "label", label: "Section label", type: "text", default: "Request a Quote" },
+          { key: "label", label: "Section label", type: "text", default: "Let's Discuss Your Project" },
           { key: "heading", label: "Heading", type: "text", default: "Tell Us About Your Project" },
           {
             key: "description",

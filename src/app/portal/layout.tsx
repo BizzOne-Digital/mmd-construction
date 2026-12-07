@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { default: "Customer Portal", template: "%s | MMD Customer Portal" },
+  title: { default: "Trade Portal", template: "%s | MMD Trade Portal" },
   robots: { index: false, follow: false },
 };
 

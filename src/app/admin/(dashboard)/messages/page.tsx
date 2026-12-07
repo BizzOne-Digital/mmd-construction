@@ -30,11 +30,11 @@ function MessagesAdmin() {
 
   return (
     <>
-      <PageHeader title="Customer Messages" description="One conversation per customer project. Customers are notified by email when SMTP is configured." />
+      <PageHeader title="Tender Q&A" description="One Q&A thread per tender, shared with every trade on that tender (trades see other bidders anonymously). Trades are emailed when SMTP is configured." />
       {loading && !data ? (
         <SkeletonRows />
       ) : !data?.length ? (
-        <EmptyState title="No active projects" message="Messages are organized by customer project. Create a customer project to start a conversation." />
+        <EmptyState title="No active tenders" message="Q&A is organized by tender. Create a tender to start a thread." />
       ) : (
         <div className="grid overflow-hidden rounded-lg border border-line bg-white shadow-card lg:grid-cols-[320px_1fr]">
           <aside className="max-h-[70dvh] overflow-y-auto border-b border-line lg:max-h-none lg:border-b-0 lg:border-r">
@@ -50,20 +50,20 @@ function MessagesAdmin() {
                 <MessageThread
                   loadUrl={`/api/admin/messages/${active}`}
                   sendUrl={`/api/admin/messages/${active}`}
-                  emptyText="No messages yet. Send the first message to the customer."
+                  emptyText="No messages yet. Post the first message to bidders."
                   map={(raw) =>
                     (raw as { messages: AdminMsg[] }).messages.map<ThreadMessage>((m) => ({
                       _id: m._id,
                       body: m.body,
                       createdAt: m.createdAt,
                       mine: m.fromAdmin,
-                      senderName: m.fromAdmin ? `${m.senderId?.name ?? "Admin"} (MMD)` : (m.senderId?.name ?? "Customer"),
+                      senderName: m.fromAdmin ? `${m.senderId?.name ?? "Admin"} (MMD)` : (m.senderId?.name ?? "Trade"),
                     }))
                   }
                 />
               </>
             ) : (
-              <p className="p-10 text-center text-sm text-muted">Select a project conversation.</p>
+              <p className="p-10 text-center text-sm text-muted">Select a tender.</p>
             )}
           </section>
         </div>

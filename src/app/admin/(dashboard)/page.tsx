@@ -23,20 +23,20 @@ export default function AdminDashboard() {
     { label: "Total Inquiries", value: data?.totals.totalInquiries, icon: Inbox, href: "/admin/inquiries" },
     { label: "New Inquiries", value: data?.totals.newInquiries, icon: Sparkles, href: "/admin/inquiries?status=New", accent: true },
     { label: "Portfolio Projects", value: data?.totals.portfolio, icon: Building2, href: "/admin/projects" },
-    { label: "Active Customer Projects", value: data?.totals.activeProjects, icon: FolderKanban, href: "/admin/customer-projects" },
-    { label: "Registered Customers", value: data?.totals.customers, icon: Users, href: "/admin/customers" },
-    { label: "Unread Customer Messages", value: data?.totals.pendingMessages, icon: MailWarning, href: "/admin/messages", accent: (data?.totals.pendingMessages ?? 0) > 0 },
+    { label: "Active Tenders", value: data?.totals.activeProjects, icon: FolderKanban, href: "/admin/customer-projects" },
+    { label: "Registered Trades", value: data?.totals.customers, icon: Users, href: "/admin/customers" },
+    { label: "Unread Trade Questions", value: data?.totals.pendingMessages, icon: MailWarning, href: "/admin/messages", accent: (data?.totals.pendingMessages ?? 0) > 0 },
   ];
 
   return (
     <>
       <PageHeader
         title={`Welcome back, ${user.name.split(" ")[0]}`}
-        description="Here is what is happening across the website and client projects."
+        description="Here is what is happening across the website and the Trade Portal."
         actions={
           <>
             <Link href="/admin/customer-projects?new=1" className="btn-navy !py-2">
-              <Plus className="size-4" /> New Customer Project
+              <Plus className="size-4" /> New Tender
             </Link>
             <Link href="/admin/projects?new=1" className="btn-outline !py-2">
               <Plus className="size-4" /> Portfolio Project
@@ -112,11 +112,11 @@ export default function AdminDashboard() {
           )}
         </Panel>
 
-        <Panel title="Recent Project Updates" actions={<Link href="/admin/customer-projects" className="text-sm font-semibold text-navy hover:underline">Projects</Link>} bodyClass="p-0">
+        <Panel title="Recent Tender Updates" actions={<Link href="/admin/customer-projects" className="text-sm font-semibold text-navy hover:underline">Tenders</Link>} bodyClass="p-0">
           {loading ? (
             <SkeletonRows className="p-5" rows={3} />
           ) : !data?.recentUpdates.length ? (
-            <p className="p-5 text-sm text-muted">No project updates published yet.</p>
+            <p className="p-5 text-sm text-muted">No tender updates published yet.</p>
           ) : (
             <ul className="divide-y divide-line">
               {data.recentUpdates.map((u) => (
@@ -133,11 +133,11 @@ export default function AdminDashboard() {
           )}
         </Panel>
 
-        <Panel title="Customers" actions={<Link href="/admin/customers" className="text-sm font-semibold text-navy hover:underline">Manage</Link>} bodyClass="p-0">
+        <Panel title="Trades" actions={<Link href="/admin/customers" className="text-sm font-semibold text-navy hover:underline">Manage</Link>} bodyClass="p-0">
           {loading ? (
             <SkeletonRows className="p-5" rows={3} />
           ) : !data?.recentCustomers.length ? (
-            <p className="p-5 text-sm text-muted">No customer accounts yet.</p>
+            <p className="p-5 text-sm text-muted">No trade accounts yet.</p>
           ) : (
             <ul className="divide-y divide-line">
               {data.recentCustomers.map((c) => (
@@ -159,7 +159,7 @@ export default function AdminDashboard() {
           {[
             ["/admin/pages", "Edit homepage content"],
             ["/admin/inquiries?status=New", "Review new inquiries"],
-            ["/admin/customers?new=1", "Invite a customer"],
+            ["/admin/customers?new=1", "Invite a trade"],
             ["/admin/documents", "Upload a document"],
             ["/admin/messages", "Open messages"],
             ["/admin/settings", "Update contact details"],

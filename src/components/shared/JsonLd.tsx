@@ -15,7 +15,7 @@ export function LocalBusinessJsonLd({ site }: { site: SiteInfo }) {
     address: {
       "@type": "PostalAddress",
       streetAddress: "21-200 Edgeley Blvd.",
-      addressLocality: "Concord",
+      addressLocality: "Vaughan",
       addressRegion: "ON",
       postalCode: "L4K 3Y8",
       addressCountry: "CA",

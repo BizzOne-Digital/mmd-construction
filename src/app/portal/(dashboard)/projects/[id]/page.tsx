@@ -3,45 +3,41 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Calendar, CheckCircle2, ChevronLeft, ChevronRight, Circle, CircleDot, Download, FileText, MapPin, Megaphone, MessageSquare, X } from "lucide-react";
+import { toast } from "sonner";
+import { ArrowLeft, CalendarClock, Download, FileText, HardHat, MapPin, Megaphone, MessageSquare, Paperclip, Send, X } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
-import { Badge, EmptyState, Panel, SkeletonRows } from "@/components/ui/kit";
-import { cn, formatBytes, formatDate, formatDateTime } from "@/lib/utils";
+import { api } from "@/lib/client-api";
+import { uploadPrivateFile } from "@/lib/client-upload";
+import { Badge, EmptyState, FormField, Panel, SkeletonRows, Spinner } from "@/components/ui/kit";
+import { formatBytes, formatDateTime, formatMoney } from "@/lib/utils";
 
+type MyBid = { _id: string; amount: number; notes: string; fileId: string | null; filename: string; status: string; submittedAt: string };
 type Detail = {
   project: {
-    _id: string; title: string; location: string; description: string; status: string; progress: number; startDate: string | null; estimatedCompletionDate: string | null;
-    milestones: { _id: string; title: string; description: string; dueDate: string | null; status: string }[]; announcement: string; updatedAt: string;
+    _id: string; title: string; location: string; description: string; status: string; tradesRequired: string[];
+    bidDueDate: string | null; siteVisit: string; announcement: string; updatedAt: string;
   };
   updates: { _id: string; title: string; description: string; images: string[]; publishedAt: string }[];
   documents: { _id: string; title: string; category: string; filename: string; size: number; createdAt: string; storageId: string }[];
+  myBid: MyBid | null;
+  acceptingBids: boolean;
 };
 
-export default function PortalProjectDetail() {
-  const { id } = useParams<{ id: string }>();
-  const { data, loading, error } = useApi<Detail>(`/api/portal/projects/${id}`);
-  const [lightbox, setLightbox] = useState<{ list: string[]; i: number } | null>(null);
+const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png";
 
-  useEffect(() => {
-    if (!lightbox) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(null);
-      if (e.key === "ArrowRight") setLightbox((l) => l && { ...l, i: (l.i + 1) % l.list.length });
-      if (e.key === "ArrowLeft") setLightbox((l) => l && { ...l, i: (l.i - 1 + l.list.length) % l.list.length });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox]);
+export default function PortalTenderDetail() {
+  const { id } = useParams<{ id: string }>();
+  const { data, loading, error, reload } = useApi<Detail>(`/api/portal/projects/${id}`);
 
   if (loading && !data) return <SkeletonRows rows={8} />;
-  if (error || !data) return <EmptyState title="Project not found" message="This project is not available on your account." action={<Link href="/portal/projects" className="btn-navy !py-2">Back to projects</Link>} />;
-  const { project: p, updates, documents } = data;
-  const photos = updates.flatMap((u) => u.images);
+  if (error || !data) return <EmptyState title="Tender not found" message="This tender is not available on your account." action={<Link href="/portal/projects" className="btn-navy !py-2">Back to tenders</Link>} />;
+  const { project: p, updates, documents, myBid } = data;
+  const closed = !data.acceptingBids;
 
   return (
     <>
       <Link href="/portal/projects" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-navy">
-        <ArrowLeft className="size-4" /> My projects
+        <ArrowLeft className="size-4" /> All tenders
       </Link>
 
       <section className="relative mb-6 overflow-hidden rounded-xl bg-navy-deep p-6 text-white shadow-lift sm:p-8">
@@ -52,22 +48,20 @@ export default function PortalProjectDetail() {
             <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">{p.title}</h1>
             <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-300">
               <span className="flex items-center gap-1.5">
-                <MapPin className="size-4" /> {p.location || "—"}
+                <MapPin className="size-4" /> {p.location || "Location TBA"}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Calendar className="size-4" /> {formatDate(p.startDate)} → {formatDate(p.estimatedCompletionDate)}
-              </span>
+              {p.tradesRequired.length > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <HardHat className="size-4" /> {p.tradesRequired.join(", ")}
+                </span>
+              )}
             </p>
           </div>
-          <div className="w-full max-w-sm">
-            <div className="flex items-end justify-between">
-              <span className="text-sm text-slate-300">Overall progress</span>
-              <span className="font-display text-3xl font-extrabold">{p.progress}%</span>
-            </div>
-            <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-brand-red transition-[width] duration-700" style={{ width: `${p.progress}%` }} />
-            </div>
-            <p className="mt-2 text-xs text-slate-400">Last updated {formatDateTime(p.updatedAt)}</p>
+          <div className="rounded-lg bg-white/10 px-5 py-4">
+            <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-slate-300">
+              <CalendarClock className="size-4" /> Bids close
+            </p>
+            <p className="mt-1 font-display text-xl font-extrabold">{p.bidDueDate ? formatDateTime(p.bidDueDate) : "To be announced"}</p>
           </div>
         </div>
       </section>
@@ -81,81 +75,19 @@ export default function PortalProjectDetail() {
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
-          {p.description && (
-            <Panel title="Project Overview">
-              <p className="whitespace-pre-line text-sm leading-relaxed text-ink/85">{p.description}</p>
-            </Panel>
-          )}
-
-          <Panel title="Construction Updates">
-            {updates.length === 0 ? (
-              <p className="text-sm text-muted">No updates have been posted yet.</p>
-            ) : (
-              <ol className="relative space-y-6 border-l-2 border-line pl-6">
-                {updates.map((u) => (
-                  <li key={u._id} className="relative">
-                    <span className="absolute -left-[31px] top-1 size-3.5 rounded-full border-2 border-white bg-brand-red ring-2 ring-brand-red/30" />
-                    <p className="text-xs font-semibold text-muted">{formatDateTime(u.publishedAt)}</p>
-                    <h3 className="font-display font-bold text-navy-deep">{u.title}</h3>
-                    {u.description && <p className="mt-1 whitespace-pre-line text-sm text-ink/80">{u.description}</p>}
-                    {u.images.length > 0 && (
-                      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                        {u.images.map((img, i) => (
-                          <button key={img} type="button" onClick={() => setLightbox({ list: u.images, i })} className="relative aspect-square overflow-hidden rounded-md bg-mist" aria-label={`Open photo ${i + 1} of ${u.title}`}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/api/private-files/${img}`} alt={`Progress photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover transition hover:scale-105" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
+          <Panel title="Scope of Work">
+            {p.description ? <p className="whitespace-pre-line text-sm leading-relaxed text-ink/85">{p.description}</p> : <p className="text-sm text-muted">See the tender documents for the full scope.</p>}
+            {p.siteVisit && (
+              <p className="mt-4 rounded-md bg-mist px-4 py-3 text-sm text-ink">
+                <span className="font-semibold">Site visit: </span>
+                {p.siteVisit}
+              </p>
             )}
           </Panel>
 
-          {photos.length > 0 && (
-            <Panel title={`Project Gallery (${photos.length})`}>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-                {photos.map((img, i) => (
-                  <button key={img + i} type="button" onClick={() => setLightbox({ list: photos, i })} className="relative aspect-square overflow-hidden rounded-md bg-mist" aria-label={`Open gallery photo ${i + 1}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/private-files/${img}`} alt="" loading="lazy" className="h-full w-full object-cover transition hover:scale-105" />
-                  </button>
-                ))}
-              </div>
-            </Panel>
-          )}
-        </div>
-
-        <div className="space-y-6">
-          <Panel title="Milestones">
-            {p.milestones.length === 0 ? (
-              <p className="text-sm text-muted">Milestones will be added as the project is planned.</p>
-            ) : (
-              <ol className="space-y-4">
-                {p.milestones.map((m) => {
-                  const Icon = m.status === "Completed" ? CheckCircle2 : m.status === "In Progress" ? CircleDot : Circle;
-                  return (
-                    <li key={m._id} className="flex gap-3">
-                      <Icon className={cn("mt-0.5 size-5 shrink-0", m.status === "Completed" ? "text-emerald-600" : m.status === "In Progress" ? "text-brand-red" : "text-slate-300")} />
-                      <div>
-                        <p className="text-sm font-semibold text-ink">{m.title}</p>
-                        <p className="text-xs text-muted">
-                          {m.dueDate ? formatDate(m.dueDate) : "Date TBD"} · {m.status}
-                        </p>
-                        {m.description && <p className="mt-1 text-xs text-ink/70">{m.description}</p>}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </Panel>
-
-          <Panel title="Documents" bodyClass="p-0">
+          <Panel title="Tender Documents" bodyClass="p-0">
             {documents.length === 0 ? (
-              <p className="p-5 text-sm text-muted">No documents shared for this project yet.</p>
+              <p className="p-5 text-sm text-muted">No documents have been posted for this tender yet.</p>
             ) : (
               <ul className="divide-y divide-line">
                 {documents.map((d) => (
@@ -176,34 +108,155 @@ export default function PortalProjectDetail() {
             )}
           </Panel>
 
+          {updates.length > 0 && (
+            <Panel title="Addenda & Updates">
+              <ol className="relative space-y-6 border-l-2 border-line pl-6">
+                {updates.map((u) => (
+                  <li key={u._id} className="relative">
+                    <span className="absolute -left-[31px] top-1 size-3.5 rounded-full border-2 border-white bg-brand-red ring-2 ring-brand-red/30" />
+                    <p className="text-xs font-semibold text-muted">{formatDateTime(u.publishedAt)}</p>
+                    <h3 className="font-display font-bold text-navy-deep">{u.title}</h3>
+                    {u.description && <p className="mt-1 whitespace-pre-line text-sm text-ink/80">{u.description}</p>}
+                    {u.images.length > 0 && (
+                      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                        {u.images.map((img, i) => (
+                          <a key={img} href={`/api/private-files/${img}`} target="_blank" className="relative block aspect-square overflow-hidden rounded-md bg-mist">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/api/private-files/${img}`} alt={`${u.title} photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <BidPanel tenderId={p._id} myBid={myBid} closed={closed} onSaved={reload} />
           <Panel title="Questions?">
-            <p className="text-sm text-muted">Send a message to the MMD Construction team about this project.</p>
-            <Link href={`/portal/messages?project=${p._id}`} className="btn-red mt-4 w-full !py-2.5">
-              <MessageSquare className="size-4" /> Message the team
+            <p className="text-sm text-muted">Ask MMD Construction a question about this tender. Questions and answers are shared with all bidders; your company name is not shown to other trades.</p>
+            <Link href={`/portal/messages?project=${p._id}`} className="btn-outline mt-4 w-full !py-2.5">
+              <MessageSquare className="size-4" /> Tender Q&amp;A
             </Link>
           </Panel>
         </div>
       </div>
+    </>
+  );
+}
 
-      {lightbox && (
-        <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4" onClick={() => setLightbox(null)}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/private-files/${lightbox.list[lightbox.i]}`} alt={`Photo ${lightbox.i + 1} of ${lightbox.list.length}`} className="max-h-[88dvh] max-w-full rounded-md object-contain" onClick={(e) => e.stopPropagation()} />
-          <button aria-label="Close" className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" onClick={() => setLightbox(null)}>
-            <X className="size-6" />
+function BidPanel({ tenderId, myBid, closed, onSaved }: { tenderId: string; myBid: MyBid | null; closed: boolean; onSaved: () => void }) {
+  const locked = Boolean(myBid && !["Submitted", "Under Review"].includes(myBid.status));
+  const [editing, setEditing] = useState(!myBid);
+  const [amount, setAmount] = useState(myBid ? String(myBid.amount) : "");
+  const [notes, setNotes] = useState(myBid?.notes ?? "");
+  const [file, setFile] = useState<{ id: string | null; name: string }>({ id: myBid?.fileId ?? null, name: myBid?.filename ?? "" });
+  const [progress, setProgress] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- re-sync the form after the bid is reloaded from the server
+    setEditing(!myBid);
+  }, [myBid]);
+
+  async function attach(f: File | undefined) {
+    if (!f) return;
+    try {
+      setProgress(0);
+      const fid = await uploadPrivateFile(f, tenderId, "document", setProgress, "/api/portal/files");
+      setFile({ id: fid, name: f.name });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api("/api/portal/bids", { body: { projectId: tenderId, amount: Number(amount.replace(/[^0-9.]/g, "")), notes, fileId: file.id } });
+      toast.success(myBid ? "Your bid has been updated" : "Your bid has been submitted");
+      onSaved();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (myBid && !editing) {
+    return (
+      <Panel title="Your Bid">
+        <div className="flex items-center justify-between">
+          <p className="font-display text-2xl font-extrabold text-navy-deep">{formatMoney(myBid.amount)}</p>
+          <Badge>{myBid.status}</Badge>
+        </div>
+        <p className="mt-1 text-xs text-muted">Submitted {formatDateTime(myBid.submittedAt)}</p>
+        {myBid.notes && <p className="mt-3 whitespace-pre-line text-sm text-ink/80">{myBid.notes}</p>}
+        {myBid.fileId && (
+          <a href={`/api/private-files/${myBid.fileId}?download=1`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:underline">
+            <Paperclip className="size-4" /> {myBid.filename || "Bid attachment"}
+          </a>
+        )}
+        {!closed && !locked && (
+          <button className="btn-outline mt-5 w-full !py-2.5" onClick={() => setEditing(true)}>
+            Revise bid
           </button>
-          {lightbox.list.length > 1 && (
-            <>
-              <button aria-label="Previous photo" className="absolute left-3 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" onClick={(e) => (e.stopPropagation(), setLightbox({ ...lightbox, i: (lightbox.i - 1 + lightbox.list.length) % lightbox.list.length }))}>
-                <ChevronLeft className="size-6" />
+        )}
+      </Panel>
+    );
+  }
+
+  if (closed) {
+    return (
+      <Panel title="Submit a Bid">
+        <p className="text-sm text-muted">This tender is not accepting bids.</p>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel title={myBid ? "Revise Your Bid" : "Submit a Bid"}>
+      <form onSubmit={submit} className="space-y-4">
+        <FormField label="Bid amount (CAD, before HST)" htmlFor="bid-amount">
+          <input id="bid-amount" inputMode="decimal" className="field" placeholder="e.g. 48500" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+        </FormField>
+        <FormField label="Notes, inclusions & exclusions" htmlFor="bid-notes">
+          <textarea id="bid-notes" rows={5} className="field" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Scope included, exclusions, schedule, validity period..." />
+        </FormField>
+        <div>
+          <p className="field-label">Quote / bid form (optional)</p>
+          {file.id ? (
+            <p className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm">
+              <Paperclip className="size-4 text-navy" /> <span className="min-w-0 flex-1 truncate">{file.name}</span>
+              <button type="button" aria-label="Remove attachment" className="text-brand-red" onClick={() => setFile({ id: null, name: "" })}>
+                <X className="size-4" />
               </button>
-              <button aria-label="Next photo" className="absolute right-3 rounded-full bg-white/10 p-2 text-white hover:bg-white/20" onClick={(e) => (e.stopPropagation(), setLightbox({ ...lightbox, i: (lightbox.i + 1) % lightbox.list.length }))}>
-                <ChevronRight className="size-6" />
-              </button>
-            </>
+            </p>
+          ) : (
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dashed border-line px-3 py-4 text-sm text-muted hover:border-navy hover:text-navy">
+              {progress !== null ? `Uploading ${progress}%` : (<><Paperclip className="size-4" /> Attach PDF, Word, or Excel (max 25 MB)</>)}
+              <input type="file" accept={DOC_ACCEPT} className="sr-only" disabled={progress !== null} onChange={(e) => attach(e.target.files?.[0])} />
+            </label>
           )}
         </div>
-      )}
-    </>
+        <p className="text-xs text-muted">Your bid is confidential and visible only to MMD Construction. You can revise it until bids close.</p>
+        <div className="flex gap-2">
+          {myBid && (
+            <button type="button" className="btn-outline flex-1 !py-2.5" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          )}
+          <button type="submit" className="btn-red flex-1 !py-2.5" disabled={saving || progress !== null || !amount.trim()}>
+            {saving ? <Spinner /> : <Send className="size-4" />} {myBid ? "Update Bid" : "Submit Bid"}
+          </button>
+        </div>
+      </form>
+    </Panel>
   );
 }

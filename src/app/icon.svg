@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Temporary favicon. Regenerate from the original MMD symbol once the client logo file is supplied. -->
-  <rect width="64" height="64" rx="12" fill="#102C4C"/>
-  <path fill="#FFFFFF" d="M10 50V14h10l7 14 7-14h10v36h-8V30l-6 12h-6l-6-12v20z"/>
-  <path fill="#C92C30" d="M48 40l1.5 3 3-1-.8 4 3.2-1.7-.3 3 3.1.5-2.6 2 1.1 1.8-3.6.2.2 3.2h-1.6l.2-3.2-3.6.3 1.1-1.9-2.6-2 3.1-.5-.3-3 3.2 1.7-.8-4 3 1z"/>
-</svg>

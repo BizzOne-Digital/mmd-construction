@@ -7,15 +7,16 @@ import { KeyRound, Pencil, Plus, UserPlus } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import { api } from "@/lib/client-api";
 import { Badge, EmptyState, FormField, Modal, PageHeader, Pagination, SearchInput, SkeletonRows, Spinner, Toggle, useConfirm } from "@/components/ui/kit";
+import { TRADE_CATEGORIES } from "@/config/site";
 import { AccessLinkNotice, type AccessLink } from "@/components/admin/AccessLinkNotice";
 import { MultiSelect } from "@/components/admin/MultiSelect";
 import { formatDate } from "@/lib/utils";
 
-type Customer = { _id: string; name: string; email: string; companyName: string; phone: string; isActive: boolean; lastLoginAt: string | null; createdAt: string; accountSetup: boolean; projectCount: number };
+type Customer = { _id: string; name: string; email: string; companyName: string; trade?: string; phone: string; isActive: boolean; lastLoginAt: string | null; createdAt: string; accountSetup: boolean; projectCount: number };
 type Res = { items: Customer[]; total: number; page: number; pages: number };
 type ProjectOpt = { _id: string; title: string; status: string };
-type Form = { name: string; email: string; companyName: string; phone: string; projectIds: string[]; isActive: boolean };
-const EMPTY: Form = { name: "", email: "", companyName: "", phone: "", projectIds: [], isActive: true };
+type Form = { name: string; email: string; companyName: string; trade: string; phone: string; projectIds: string[]; isActive: boolean };
+const EMPTY: Form = { name: "", email: "", companyName: "", trade: "", phone: "", projectIds: [], isActive: true };
 
 export default function Page() {
   return (
@@ -45,7 +46,7 @@ function CustomersAdmin() {
     setAccess(null);
     try {
       const d = await api<{ projects: { _id: string }[] }>(`/api/admin/customers/${c._id}`);
-      setEditing({ _id: c._id, name: c.name, email: c.email, companyName: c.companyName, phone: c.phone, isActive: c.isActive, projectIds: d.projects.map((p) => p._id) });
+      setEditing({ _id: c._id, name: c.name, email: c.email, companyName: c.companyName, trade: c.trade ?? "", phone: c.phone, isActive: c.isActive, projectIds: d.projects.map((p) => p._id) });
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -58,13 +59,13 @@ function CustomersAdmin() {
       if (editing._id) {
         const { _id, ...body } = editing;
         await api(`/api/admin/customers/${_id}`, { method: "PATCH", body });
-        toast.success("Customer updated");
+        toast.success("Trade updated");
         setEditing(null);
       } else {
         const { isActive: _a, ...body } = editing;
         void _a;
         const res = await api<{ id: string; access: AccessLink }>("/api/admin/customers", { body });
-        toast.success("Customer account created");
+        toast.success("Trade account created");
         setAccess(res.access);
         setEditing(null);
       }
@@ -96,11 +97,11 @@ function CustomersAdmin() {
   return (
     <>
       <PageHeader
-        title="Customers"
-        description="Customer Portal accounts. Accounts are created by administrators only."
+        title="Trades"
+        description="Trade and subcontractor accounts for the Trade Portal. Accounts are created by administrators only."
         actions={
           <button className="btn-red !py-2" onClick={() => (setAccess(null), setEditing({ ...EMPTY }))}>
-            <UserPlus className="size-4" /> New Customer
+            <UserPlus className="size-4" /> New Trade
           </button>
         }
       />
@@ -110,21 +111,22 @@ function CustomersAdmin() {
         </div>
       )}
       <div className="mb-4">
-        <SearchInput value={q} onChange={(v) => (setQ(v), setPage(1))} placeholder="Search customers..." />
+        <SearchInput value={q} onChange={(v) => (setQ(v), setPage(1))} placeholder="Search trades..." />
       </div>
       {loading && !data ? (
         <SkeletonRows />
       ) : !data?.items.length ? (
-        <EmptyState title="No customers yet" message="Create a customer account and assign their project to give them portal access." action={<button className="btn-navy !py-2" onClick={() => setEditing({ ...EMPTY })}><Plus className="size-4" /> New Customer</button>} />
+        <EmptyState title="No trades yet" message="Create a trade account to let them view tenders and submit bids." action={<button className="btn-navy !py-2" onClick={() => setEditing({ ...EMPTY })}><Plus className="size-4" /> New Trade</button>} />
       ) : (
         <div className="overflow-hidden rounded-lg border border-line bg-white shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-mist text-xs uppercase tracking-wider text-muted">
                 <tr>
-                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3">Company</th>
-                  <th className="px-4 py-3">Projects</th>
+                  <th className="px-4 py-3">Trade</th>
+                  <th className="px-4 py-3">Invited</th>
                   <th className="px-4 py-3">Account</th>
                   <th className="px-4 py-3">Last login</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -138,6 +140,7 @@ function CustomersAdmin() {
                       <p className="text-xs text-muted">{c.email}</p>
                     </td>
                     <td className="px-4 py-3 text-muted">{c.companyName || "—"}</td>
+                    <td className="px-4 py-3 text-muted">{c.trade || "—"}</td>
                     <td className="px-4 py-3">{c.projectCount}</td>
                     <td className="space-x-1 px-4 py-3">
                       <Badge>{c.isActive ? "Active" : "Inactive"}</Badge>
@@ -164,7 +167,7 @@ function CustomersAdmin() {
       <Modal
         open={!!editing}
         onClose={() => setEditing(null)}
-        title={editing?._id ? "Edit Customer" : "New Customer"}
+        title={editing?._id ? "Edit Trade" : "New Trade"}
         description={editing?._id ? undefined : "A secure setup link will be generated. No password is ever set by administrators."}
         size="lg"
         footer={
@@ -189,15 +192,23 @@ function CustomersAdmin() {
             <FormField label="Company" htmlFor="c-company">
               <input id="c-company" className="field" value={editing.companyName} onChange={(e) => setEditing({ ...editing, companyName: e.target.value })} />
             </FormField>
+            <FormField label="Trade" htmlFor="c-trade">
+              <select id="c-trade" className="field" value={editing.trade} onChange={(e) => setEditing({ ...editing, trade: e.target.value })}>
+                <option value="">Select trade</option>
+                {TRADE_CATEGORIES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </FormField>
             <FormField label="Phone" htmlFor="c-phone">
               <input id="c-phone" className="field" value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
             </FormField>
             <div className="md:col-span-2">
-              <MultiSelect label="Assigned projects" options={projectOptions} value={editing.projectIds} onChange={(v) => setEditing({ ...editing, projectIds: v })} empty="No customer projects yet. Create one under Customer Projects." />
+              <MultiSelect label="Invited to tenders (only needed for invite-only tenders)" options={projectOptions} value={editing.projectIds} onChange={(v) => setEditing({ ...editing, projectIds: v })} empty="No tenders yet. Create one under Tenders & Bids." />
             </div>
             {editing._id && (
               <div className="space-y-4 rounded-md bg-mist p-4 md:col-span-2">
-                <Toggle checked={editing.isActive} onChange={(v) => setEditing({ ...editing, isActive: v })} label="Account active" description="Deactivating signs the customer out immediately and blocks access." />
+                <Toggle checked={editing.isActive} onChange={(v) => setEditing({ ...editing, isActive: v })} label="Account active" description="Deactivating signs the trade out immediately and blocks access." />
                 <button type="button" className="btn-outline !py-2" onClick={() => sendAccess({ _id: editing._id!, name: editing.name })}>
                   <KeyRound className="size-4" /> Generate secure access link
                 </button>

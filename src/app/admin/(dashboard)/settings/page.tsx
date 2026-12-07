@@ -46,7 +46,7 @@ export default function SettingsAdmin() {
           serviceArea: s.serviceArea,
           socialLinks: { linkedin: s.socialLinks.linkedin ?? "", facebook: s.socialLinks.facebook ?? "", instagram: s.socialLinks.instagram ?? "", youtube: s.socialLinks.youtube ?? "" },
           privateContact: { name: s.privateContact.name ?? "", email: s.privateContact.email ?? "", phone: s.privateContact.phone ?? "", showPublicly: Boolean(s.privateContact.showPublicly) },
-          headerSettings: { ctaLabel: s.headerSettings.ctaLabel || "Request a Quote", showPortalLink: s.headerSettings.showPortalLink !== false },
+          headerSettings: { ctaLabel: s.headerSettings.ctaLabel || "Let's Discuss Your Project", showPortalLink: s.headerSettings.showPortalLink !== false },
           footerSettings: { intro: s.footerSettings.intro ?? "", tagline: s.footerSettings.tagline ?? "" },
           seoSettings: { defaultTitle: s.seoSettings.defaultTitle ?? "", defaultDescription: s.seoSettings.defaultDescription ?? "", ogImage: s.seoSettings.ogImage ?? "" },
           policies: { privacy: s.policies.privacy ?? "", terms: s.policies.terms ?? "", reviewed: Boolean(s.policies.reviewed) },
@@ -115,7 +115,7 @@ export default function SettingsAdmin() {
         <Panel title="Header & Footer">
           <div className="space-y-4">
             {input("h-cta", "Header button label", s.headerSettings.ctaLabel, (v) => set("headerSettings", { ...s.headerSettings, ctaLabel: v }))}
-            <Toggle checked={s.headerSettings.showPortalLink !== false} onChange={(v) => set("headerSettings", { ...s.headerSettings, showPortalLink: v })} label="Show Customer Portal link in header" />
+            <Toggle checked={s.headerSettings.showPortalLink !== false} onChange={(v) => set("headerSettings", { ...s.headerSettings, showPortalLink: v })} label="Show Trade Portal link in header" />
             <FormField label="Footer introduction" htmlFor="f-intro">
               <textarea id="f-intro" rows={3} className="field" value={s.footerSettings.intro ?? ""} onChange={(e) => set("footerSettings", { ...s.footerSettings, intro: e.target.value })} />
             </FormField>

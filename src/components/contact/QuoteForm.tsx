@@ -67,7 +67,7 @@ export function QuoteForm({ successMessage }: { successMessage: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} onFocusCapture={() => startedAt ?? setStartedAt(Date.now())} noValidate className="grid gap-5 sm:grid-cols-2" aria-label="Request a quote">
+    <form onSubmit={handleSubmit(onSubmit)} onFocusCapture={() => startedAt ?? setStartedAt(Date.now())} noValidate className="grid gap-5 sm:grid-cols-2" aria-label="Tell us about your project">
       {/* Honeypot: hidden from people, attractive to bots */}
       <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -127,19 +127,13 @@ export function QuoteForm({ successMessage }: { successMessage: string }) {
           {...register("description")}
         />
       </Field>
-      <div className="sm:col-span-2">
-        <label className="flex items-start gap-3 text-sm text-ink/80">
-          <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-navy" aria-invalid={!!errors.consent} {...register("consent")} />
-          <span>
-            I consent to MMD Construction storing my information to respond to this inquiry, as described in the{" "}
-            <Link href="/privacy-policy" className="font-semibold text-navy underline underline-offset-2">
-              Privacy Policy
-            </Link>
-            . <span className="text-brand-red">*</span>
-          </span>
-        </label>
-        {errors.consent && <p className="field-error">{errors.consent.message}</p>}
-      </div>
+      <p className="text-xs text-muted sm:col-span-2">
+        Your information is used only to respond to your inquiry. See our{" "}
+        <Link href="/privacy-policy" className="font-semibold text-navy underline underline-offset-2">
+          Privacy Policy
+        </Link>
+        .
+      </p>
       <div className="sm:col-span-2">
         <button type="submit" disabled={isSubmitting} className="btn-red w-full px-10 py-4 sm:w-auto">
           {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}

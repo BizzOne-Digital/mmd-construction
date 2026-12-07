@@ -9,9 +9,11 @@ export const GET = route(async (req, ctx: { params: Promise<{ id: string }> }) =
   const user = await requireUser();
   const id = assertId((await ctx.params).id);
   const file = await PrivateFile.findById(id).lean<{
-    _id: unknown; projectId: unknown; filename: string; mimeType: string; complete: boolean;
+    _id: unknown; projectId: unknown; filename: string; mimeType: string; complete: boolean; isBidFile?: boolean; uploadedBy?: unknown;
   }>();
   if (!file || !file.complete) throw new ApiError(404, "File not found.");
+  // Bid attachments are confidential: only MMD admins and the submitting trade may open them.
+  if (file.isBidFile && user.role !== "admin" && String(file.uploadedBy) !== user.id) throw new ApiError(404, "File not found.");
   await assertProjectAccess(user, String(file.projectId));
 
   const chunks = await FileChunk.find({ fileId: file._id }).sort({ n: 1 }).lean<{ data: unknown }[]>();

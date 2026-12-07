@@ -5,19 +5,19 @@ export const DEFAULT_SITE: SiteInfo = {
   companyName: "MMD Construction",
   phone: "905-660-1888",
   email: "info@mmdconstruction.ca",
-  address: "21-200 Edgeley Blvd., Concord, ON L4K 3Y8, Canada",
+  address: "21-200 Edgeley Blvd., Vaughan, ON L4K 3Y8, Canada",
   serviceArea: "Greater Toronto Area and surrounding areas",
   logo: "",
   logoLight: "",
   socialLinks: {},
-  headerSettings: { ctaLabel: "Request a Quote", showPortalLink: true },
+  headerSettings: { ctaLabel: "Let's Discuss Your Project", showPortalLink: true },
   footerSettings: {
     intro:
-      "MMD Construction is a family-owned and operated industrial, commercial, and institutional (ICI) general contractor serving the GTA and surrounding areas.",
+      "MMD Construction is a family-owned and operated general contractor serving the GTA and surrounding areas.",
     tagline: "Proudly serving the GTA and surrounding areas",
   },
   seoSettings: {
-    defaultTitle: "MMD Construction | ICI General Contractor in the GTA",
+    defaultTitle: "MMD Construction | General Contractor in the GTA",
     defaultDescription:
       "Family-owned industrial, commercial, and institutional general contractor serving the Greater Toronto Area and surrounding areas.",
     ogImage: "/images/brand/og-image.webp",
@@ -92,49 +92,59 @@ export const DEFAULT_SERVICES: PublicService[] = [
   },
 ];
 
-/**
- * Demonstration portfolio records. Stock imagery only - NOT completed MMD Construction work.
- * Seeded as unpublished; shown publicly only as clearly-labelled sample cards until the client provides real projects.
- */
+/** MMD Construction project types, using photos supplied by the client. Seeded as published portfolio records. */
 export const DEMO_PROJECTS: PublicProject[] = [
   {
-    id: "demo-industrial",
-    title: "Industrial Facility (Sample)",
-    slug: "sample-industrial-facility",
-    category: "Industrial",
-    location: "GTA, ON",
-    description: "Sample project card using temporary stock imagery. Replace with an actual MMD Construction project from the Admin Portal.",
-    scope: "",
-    coverImage: "/images/projects/industrial-project.webp",
-    gallery: ["/images/projects/project-detail-01.webp", "/images/projects/project-detail-03.webp"],
-    completionDate: null,
-    isDemo: true,
-  },
-  {
-    id: "demo-commercial",
-    title: "Commercial Building (Sample)",
-    slug: "sample-commercial-building",
+    id: "td-insurance-auto-centres",
+    title: "TD Insurance Auto Centres",
+    slug: "td-insurance-auto-centres",
     category: "Commercial",
     location: "GTA, ON",
-    description: "Sample project card using temporary stock imagery. Replace with an actual MMD Construction project from the Admin Portal.",
+    description: "Construction of TD Insurance Auto Centre facilities across the GTA, including building exteriors, service bays, storefronts, and site work.",
     scope: "",
     coverImage: "/images/projects/commercial-project.webp",
-    gallery: ["/images/projects/project-detail-02.webp"],
+    gallery: ["/images/projects/project-detail-02.webp", "/images/projects/project-detail-03.webp", "/images/projects/td-insurance-04.webp", "/images/projects/td-insurance-05.webp"],
     completionDate: null,
-    isDemo: true,
+    isDemo: false,
   },
   {
-    id: "demo-institutional",
-    title: "Institutional Facility (Sample)",
-    slug: "sample-institutional-facility",
+    id: "churches",
+    title: "Churches",
+    slug: "churches",
     category: "Institutional",
     location: "GTA, ON",
-    description: "Sample project card using temporary stock imagery. Replace with an actual MMD Construction project from the Admin Portal.",
+    description: "Construction of church and place-of-worship facilities for congregations in the GTA and surrounding areas.",
     scope: "",
     coverImage: "/images/projects/institutional-project.webp",
+    gallery: ["/images/projects/church-02.webp"],
+    completionDate: null,
+    isDemo: false,
+  },
+  {
+    id: "daycares",
+    title: "Daycares",
+    slug: "daycares",
+    category: "Institutional",
+    location: "GTA, ON",
+    description: "Construction of daycare and Montessori school facilities built for safe, functional early-learning environments.",
+    scope: "",
+    coverImage: "/images/projects/project-detail-01.webp",
     gallery: [],
     completionDate: null,
-    isDemo: true,
+    isDemo: false,
+  },
+  {
+    id: "animal-hospital",
+    title: "Animal Hospital",
+    slug: "animal-hospital",
+    category: "Commercial",
+    location: "GTA, ON",
+    description: "Construction of an animal hospital facility, from structural steel through to the finished building.",
+    scope: "",
+    coverImage: "/images/projects/industrial-project.webp",
+    gallery: ["/images/about/steel-structure.webp"],
+    completionDate: null,
+    isDemo: false,
   },
 ];
 
@@ -148,9 +158,16 @@ export const NAV_LINKS = [
 export const PROJECT_TYPES = ["Industrial", "Commercial", "Institutional", "Other"] as const;
 export const REQUIRED_SERVICES = ["General Contracting", "Project Management", "Design Build", "General Inquiry"] as const;
 export const INQUIRY_STATUSES = ["New", "Contacted", "In Progress", "Quoted", "Closed"] as const;
-export const PROJECT_STATUSES = ["Planning", "Pre-Construction", "In Progress", "On Hold", "Nearing Completion", "Completed"] as const;
+/** Tender lifecycle. "Draft" tenders are never visible to trades. */
+export const PROJECT_STATUSES = ["Draft", "Open for Bids", "Closed", "Awarded", "Cancelled"] as const;
+export const BID_STATUSES = ["Submitted", "Under Review", "Shortlisted", "Awarded", "Not Selected"] as const;
+export const TRADE_CATEGORIES = [
+  "Site Work & Excavation", "Concrete", "Masonry", "Structural Steel", "Framing & Drywall", "Roofing", "Doors, Frames & Hardware",
+  "Windows & Glazing", "Flooring", "Painting", "Millwork", "Mechanical / HVAC", "Plumbing", "Electrical", "Fire Protection",
+  "Paving & Landscaping", "Demolition", "Other",
+] as const;
 export const MILESTONE_STATUSES = ["Upcoming", "In Progress", "Completed"] as const;
-export const DOC_CATEGORIES = ["Project Plans", "Schedules", "Progress Reports", "Contracts", "Project Drawings", "Other Documents"] as const;
+export const DOC_CATEGORIES = ["Drawings", "Specifications", "Scope of Work", "Addenda", "Bid Forms", "Other Documents"] as const;
 export const PORTFOLIO_CATEGORIES = ["Industrial", "Commercial", "Institutional"] as const;
 
 export const DEFAULT_PRIVACY_POLICY = `DRAFT - FOR CLIENT REVIEW BEFORE PUBLISHING
@@ -158,10 +175,10 @@ export const DEFAULT_PRIVACY_POLICY = `DRAFT - FOR CLIENT REVIEW BEFORE PUBLISHI
 This Privacy Policy explains how MMD Construction collects, uses, and protects personal information submitted through this website.
 
 Information We Collect
-When you submit a quote request or contact form, we collect the information you provide, such as your name, company, email address, phone number, and project details. Customer Portal users also provide account information needed to access project information.
+When you submit a quote request or contact form, we collect the information you provide, such as your name, company, email address, phone number, and project details. Trade Portal users also provide account and company information needed to view tenders and submit bids.
 
 How We Use Information
-We use this information to respond to inquiries, prepare quotations, communicate about projects, and provide access to the Customer Portal. We do not sell personal information.
+We use this information to respond to inquiries, prepare quotations, communicate about projects, and provide access to the Trade Portal. We do not sell personal information.
 
 Storage and Security
 Information is stored using secure, access-controlled systems. Access is limited to authorized MMD Construction personnel.
@@ -182,8 +199,8 @@ Content on this website is provided for general information about MMD Constructi
 Imagery
 Some imagery on this website may be representative and used for illustration purposes.
 
-Customer Portal
-Portal accounts are issued by MMD Construction to authorized clients. You are responsible for keeping your login credentials confidential.
+Trade Portal
+Portal accounts are issued by MMD Construction to approved trades and subcontractors. Bids submitted through the portal are confidential. You are responsible for keeping your login credentials confidential.
 
 Limitation of Liability
 MMD Construction is not liable for any loss arising from use of this website or reliance on its general content.

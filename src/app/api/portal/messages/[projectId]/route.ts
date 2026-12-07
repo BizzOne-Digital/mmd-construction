@@ -15,7 +15,7 @@ export const GET = route(async (_req, ctx: Ctx) => {
     { _id: unknown; body: string; fromAdmin: boolean; createdAt: Date; readAt: Date | null; senderId: { _id: unknown; name: string } | null }[]
   >();
   await Message.updateMany({ projectId, fromAdmin: true, readAt: null }, { $set: { readAt: new Date() } });
-  // Staff names are shown as the company; customers see their own and co-owners' names.
+  // Tender Q&A is shared with every trade on the tender, but other bidders stay anonymous.
   const messages = raw.map((m) => ({
     _id: m._id,
     body: m.body,
@@ -23,7 +23,7 @@ export const GET = route(async (_req, ctx: Ctx) => {
     createdAt: m.createdAt,
     readAt: m.readAt,
     mine: String(m.senderId?._id) === user.id,
-    senderName: m.fromAdmin ? "MMD Construction" : (m.senderId?.name ?? "Customer"),
+    senderName: m.fromAdmin ? "MMD Construction" : String(m.senderId?._id) === user.id ? (m.senderId?.name ?? "You") : "Another bidder",
   }));
   return ok(messages);
 });

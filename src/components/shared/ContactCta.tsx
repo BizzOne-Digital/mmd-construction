@@ -33,7 +33,7 @@ export function ContactCta({ heading, description, button, site }: { heading: st
               </a>
             </CtaItem>
             <CtaItem icon={<MapPin className="size-5" />} label="Location">
-              Concord, Ontario, Canada
+              Vaughan, Ontario, Canada
               <span className="block text-sm italic text-slate-400">Serving the GTA and surrounding areas</span>
             </CtaItem>
           </ul>

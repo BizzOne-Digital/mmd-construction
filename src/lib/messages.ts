@@ -27,13 +27,13 @@ export async function threadSummaries(projectIds: unknown[] | null, viewer: "adm
 
 export async function notifyNewMessage(opts: { projectId: string; fromAdmin: boolean; senderName: string; body: string; recipients?: { email: string; name: string }[] }) {
   const project = await CustomerProject.findById(opts.projectId).select("title").lean<{ title: string }>();
-  const title = project?.title ?? "your project";
+  const title = project?.title ?? "the tender";
   if (opts.fromAdmin) {
     for (const r of opts.recipients ?? []) {
       await sendMail({
         to: r.email,
-        subject: `New message about ${title}`,
-        text: `Hello ${r.name},\n\nMMD Construction sent you a new message about ${title}.\n\nSign in to read and reply: ${appUrl()}/portal/messages?project=${opts.projectId}\n\nMMD Construction`,
+        subject: `New answer on tender: ${title}`,
+        text: `Hello ${r.name},\n\nMMD Construction posted a new message on the tender ${title}.\n\nSign in to read and reply: ${appUrl()}/portal/messages?project=${opts.projectId}\n\nMMD Construction`,
       });
     }
   } else {
@@ -41,7 +41,7 @@ export async function notifyNewMessage(opts: { projectId: string; fromAdmin: boo
     if (to) {
       await sendMail({
         to,
-        subject: `Customer message: ${title}`,
+        subject: `Trade question: ${title}`,
         text: `${opts.senderName} sent a message about ${title}:\n\n${opts.body}\n\nReply in the Admin Portal: ${appUrl()}/admin/messages?project=${opts.projectId}`,
       });
     }

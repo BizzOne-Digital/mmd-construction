@@ -39,7 +39,7 @@ export function Footer({ site, services }: { site: SiteInfo; services: PublicSer
             ["/about", "About Us"],
             ["/services", "Services"],
             ["/contact", "Contact"],
-            ["/portal/login", "Customer Portal"],
+            ["/portal/login", "Trade Portal"],
           ].map(([href, label]) => (
             <li key={href}>
               <Link href={href} className="transition hover:text-white">

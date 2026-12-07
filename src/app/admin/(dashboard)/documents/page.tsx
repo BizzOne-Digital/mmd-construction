@@ -22,7 +22,7 @@ export default function DocumentsAdmin() {
   const confirm = useConfirm();
 
   async function remove(d: Doc) {
-    if (!(await confirm({ title: "Delete document?", message: `"${d.title}" will be permanently deleted and customers will lose access.`, confirmLabel: "Delete", danger: true }))) return;
+    if (!(await confirm({ title: "Delete document?", message: `"${d.title}" will be permanently deleted and trades will lose access.`, confirmLabel: "Delete", danger: true }))) return;
     try {
       await api(`/api/admin/documents/${d._id}`, { method: "DELETE" });
       toast.success("Document deleted");
@@ -34,7 +34,7 @@ export default function DocumentsAdmin() {
 
   return (
     <>
-      <PageHeader title="Project Documents" description="Private documents are only downloadable by administrators and customers assigned to the project." />
+      <PageHeader title="Tender Documents" description="Private documents are downloadable only by administrators and trades who can see the tender." />
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <Panel title="Upload Document">
           <DocumentUploader projects={projects.data ?? []} onUploaded={reload} />
@@ -42,7 +42,7 @@ export default function DocumentsAdmin() {
         <div>
           <div className="mb-4 flex flex-col gap-3 sm:flex-row">
             <select aria-label="Filter by project" className="field" value={projectId} onChange={(e) => (setProjectId(e.target.value), setPage(1))}>
-              <option value="">All projects</option>
+              <option value="">All tenders</option>
               {(projects.data ?? []).map((p) => (
                 <option key={p._id} value={p._id}>
                   {p.title}
@@ -59,7 +59,7 @@ export default function DocumentsAdmin() {
           {loading && !data ? (
             <SkeletonRows />
           ) : !data?.items.length ? (
-            <EmptyState title="No documents" message="Upload plans, schedules, reports, and contracts for your customers." />
+            <EmptyState title="No documents" message="Upload drawings, specifications, scopes of work, and addenda for trades." />
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white shadow-card">
               {data.items.map((d) => (

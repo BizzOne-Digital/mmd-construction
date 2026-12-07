@@ -72,7 +72,7 @@ export default async function ServicesPage() {
                   </ul>
                 )}
                 <Link href={`/contact?service=${encodeURIComponent(svc.title)}#quote`} className="btn-red mt-9">
-                  Request a Quote for {svc.title} <ArrowRight className="size-4" />
+                  Let&apos;s Discuss Your Project <ArrowRight className="size-4" />
                 </Link>
               </Reveal>
             </div>

@@ -9,7 +9,7 @@ export const GET = route(async () => {
       Inquiry.countDocuments(),
       Inquiry.countDocuments({ status: "New" }),
       PortfolioProject.countDocuments(),
-      CustomerProject.countDocuments({ isArchived: false, status: { $ne: "Completed" } }),
+      CustomerProject.countDocuments({ isArchived: false, status: "Open for Bids" }),
       User.countDocuments({ role: "customer" }),
       Message.countDocuments({ fromAdmin: false, readAt: null }),
       Inquiry.find().sort({ createdAt: -1 }).limit(6).select("fullName companyName projectType requiredService status createdAt").lean(),

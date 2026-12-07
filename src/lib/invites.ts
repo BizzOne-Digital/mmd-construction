@@ -17,11 +17,11 @@ export async function issueAccessLink(user: { _id: unknown; name: string; email:
   const link = `${appUrl()}/portal/reset-password?token=${token}${type === "invite" ? "&setup=1" : ""}`;
   const mail = await sendMail({
     to: user.email,
-    subject: type === "invite" ? "Your MMD Construction Customer Portal account" : "Reset your MMD Construction portal access",
+    subject: type === "invite" ? "Your MMD Construction Trade Portal account" : "Reset your MMD Construction portal access",
     text:
       type === "invite"
-        ? `Hello ${user.name},\n\nAn account has been created for you on the MMD Construction Customer Portal, where you can follow your project's progress, view documents, and message our team.\n\nSet your password using the secure link below (valid for ${hours} hours):\n${link}\n\nMMD Construction`
-        : `Hello ${user.name},\n\nUse the secure link below to set a new password for the MMD Construction Customer Portal (valid for ${hours} hours):\n${link}\n\nMMD Construction`,
+        ? `Hello ${user.name},\n\nAn account has been created for you on the MMD Construction Trade Portal, where you can view tenders, download tender documents, and submit bids.\n\nSet your password using the secure link below (valid for ${hours} hours):\n${link}\n\nMMD Construction`
+        : `Hello ${user.name},\n\nUse the secure link below to set a new password for the MMD Construction Trade Portal (valid for ${hours} hours):\n${link}\n\nMMD Construction`,
   });
   return { link, type, emailed: mail.sent, expiresInHours: hours };
 }

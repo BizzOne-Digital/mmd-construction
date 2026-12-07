@@ -46,12 +46,12 @@ const ADMIN_NAV: { group: string; items: NavItem[] }[] = [
   },
   { group: "Leads", items: [{ href: "/admin/inquiries", label: "Inquiries", icon: Inbox }] },
   {
-    group: "Clients",
+    group: "Trade Portal",
     items: [
-      { href: "/admin/customers", label: "Customers", icon: Users },
-      { href: "/admin/customer-projects", label: "Customer Projects", icon: FolderKanban },
-      { href: "/admin/documents", label: "Documents", icon: FileText },
-      { href: "/admin/messages", label: "Messages", icon: MessageSquare },
+      { href: "/admin/customers", label: "Trades", icon: Users },
+      { href: "/admin/customer-projects", label: "Tenders & Bids", icon: FolderKanban },
+      { href: "/admin/documents", label: "Tender Documents", icon: FileText },
+      { href: "/admin/messages", label: "Tender Q&A", icon: MessageSquare },
     ],
   },
   {
@@ -68,9 +68,9 @@ const PORTAL_NAV: { group: string; items: NavItem[] }[] = [
     group: "My Portal",
     items: [
       { href: "/portal", label: "Dashboard", icon: LayoutDashboard, exact: true },
-      { href: "/portal/projects", label: "My Projects", icon: ClipboardList },
-      { href: "/portal/documents", label: "Documents", icon: FileText },
-      { href: "/portal/messages", label: "Messages", icon: MessageSquare },
+      { href: "/portal/projects", label: "Tenders", icon: ClipboardList },
+      { href: "/portal/documents", label: "Tender Documents", icon: FileText },
+      { href: "/portal/messages", label: "Tender Q&A", icon: MessageSquare },
       { href: "/portal/profile", label: "My Profile", icon: UserCircle },
     ],
   },
@@ -181,13 +181,13 @@ export function DashboardShell({ portal, children }: { portal: "admin" | "custom
             <button type="button" onClick={() => setMobile(true)} className="rounded-md p-2 text-navy hover:bg-mist lg:hidden" aria-label="Open navigation">
               <Menu className="size-5" />
             </button>
-            <p className="hidden text-sm text-muted sm:block">{portal === "admin" ? "MMD Construction · Administration" : "MMD Construction · Customer Portal"}</p>
+            <p className="hidden text-sm text-muted sm:block">{portal === "admin" ? "MMD Construction · Administration" : "MMD Construction · Trade Portal"}</p>
             <div className="flex items-center gap-3">
               {user ? (
                 <>
                   <div className="text-right">
                     <p className="text-sm font-semibold text-ink">{user.name}</p>
-                    <p className="text-xs text-muted">{portal === "admin" ? "Administrator" : user.companyName || "Customer"}</p>
+                    <p className="text-xs text-muted">{portal === "admin" ? "Administrator" : user.companyName || "Trade"}</p>
                   </div>
                   <span className="inline-flex size-9 items-center justify-center rounded-full bg-navy font-display text-sm font-bold text-white">
                     {user.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}

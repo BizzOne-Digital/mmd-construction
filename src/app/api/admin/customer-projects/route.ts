@@ -3,7 +3,7 @@ import { customerProjectSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
 import { escapeRegex } from "@/lib/utils";
 import { PROJECT_STATUSES } from "@/config/site";
-import { CustomerProject } from "@/models";
+import { Bid, CustomerProject } from "@/models";
 
 export const GET = route(async (req) => {
   await requireAdmin();
@@ -18,10 +18,13 @@ export const GET = route(async (req) => {
     return ok(await CustomerProject.find({ isArchived: false }).sort({ title: 1 }).select("title status").limit(500).lean());
   }
   const { page, limit, skip } = pageParams(url, 12);
-  const [items, total] = await Promise.all([
-    CustomerProject.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).populate("customerIds", "name companyName").select("title location status progress startDate estimatedCompletionDate customerIds updatedAt isArchived").lean(),
+  const [rows, total] = await Promise.all([
+    CustomerProject.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).populate("customerIds", "name companyName").select("title location status tradesRequired bidDueDate openToAllTrades customerIds updatedAt isArchived").lean(),
     CustomerProject.countDocuments(filter),
   ]);
+  const counts = await Bid.aggregate<{ _id: unknown; n: number }>([{ $match: { projectId: { $in: rows.map((r: { _id: unknown }) => r._id) } } }, { $group: { _id: "$projectId", n: { $sum: 1 } } }]);
+  const byId = new Map(counts.map((c) => [String(c._id), c.n]));
+  const items = rows.map((r: { _id: unknown }) => ({ ...r, bidCount: byId.get(String(r._id)) ?? 0 }));
   return ok({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
 });
 

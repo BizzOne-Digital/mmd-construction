@@ -16,6 +16,7 @@ const UserSchema = new Schema(
     passwordHash: { type: String, default: null, select: false },
     role: { type: String, enum: ["admin", "customer"], required: true },
     companyName: { type: String, default: "", maxlength: 160 },
+    trade: { type: String, default: "", maxlength: 80 }, // trade category for Trade Portal accounts
     phone: { type: String, default: "", maxlength: 40 },
     contactPreference: { type: String, enum: ["email", "phone"], default: "email" },
     isActive: { type: Boolean, default: true },
@@ -184,9 +185,14 @@ const CustomerProjectSchema = new Schema(
     description: { type: String, default: "" },
     status: {
       type: String,
-      enum: ["Planning", "Pre-Construction", "In Progress", "On Hold", "Nearing Completion", "Completed"],
-      default: "Planning",
+      enum: ["Draft", "Open for Bids", "Closed", "Awarded", "Cancelled"],
+      default: "Open for Bids",
     },
+    tradesRequired: { type: [String], default: [] },
+    bidDueDate: { type: Date, default: null },
+    siteVisit: { type: String, default: "" },
+    /** true: every active trade account can see the tender; false: only invited trades (customerIds). */
+    openToAllTrades: { type: Boolean, default: true },
     progress: { type: Number, min: 0, max: 100, default: 0 },
     startDate: { type: Date, default: null },
     estimatedCompletionDate: { type: Date, default: null },
@@ -229,6 +235,8 @@ const PrivateFileSchema = new Schema(
     receivedChunks: { type: Number, default: 0 },
     complete: { type: Boolean, default: false },
     uploadedBy: { type: ObjectId, ref: "User" },
+    /** Bid attachments are visible only to admins and the trade that uploaded them. */
+    isBidFile: { type: Boolean, default: false },
   },
   opts,
 );
@@ -246,11 +254,11 @@ export const FileChunk = model("FileChunk", FileChunkSchema);
 
 /* ---------- ProjectDocument ---------- */
 export const DOCUMENT_CATEGORIES = [
-  "Project Plans",
-  "Schedules",
-  "Progress Reports",
-  "Contracts",
-  "Project Drawings",
+  "Drawings",
+  "Specifications",
+  "Scope of Work",
+  "Addenda",
+  "Bid Forms",
   "Other Documents",
 ] as const;
 const ProjectDocumentSchema = new Schema(
@@ -284,6 +292,25 @@ const MessageSchema = new Schema(
 MessageSchema.index({ projectId: 1, createdAt: 1 });
 MessageSchema.index({ fromAdmin: 1, readAt: 1 });
 export const Message = model("Message", MessageSchema);
+
+/* ---------- Bid (trade submission on a tender) ---------- */
+const BidSchema = new Schema(
+  {
+    projectId: { type: ObjectId, ref: "CustomerProject", required: true },
+    tradeId: { type: ObjectId, ref: "User", required: true },
+    trade: { type: String, default: "" },
+    amount: { type: Number, required: true, min: 0 },
+    notes: { type: String, default: "", maxlength: 5000 },
+    fileId: { type: ObjectId, ref: "PrivateFile", default: null },
+    filename: { type: String, default: "" },
+    status: { type: String, enum: ["Submitted", "Under Review", "Shortlisted", "Awarded", "Not Selected"], default: "Submitted" },
+    submittedAt: { type: Date, default: Date.now },
+  },
+  opts,
+);
+BidSchema.index({ projectId: 1, tradeId: 1 }, { unique: true });
+BidSchema.index({ tradeId: 1, updatedAt: -1 });
+export const Bid = model("Bid", BidSchema);
 
 /* ---------- SiteSettings ---------- */
 const SiteSettingsSchema = new Schema(

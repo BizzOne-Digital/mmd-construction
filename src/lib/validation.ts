@@ -5,6 +5,7 @@ import {
   MILESTONE_STATUSES,
   PORTFOLIO_CATEGORIES,
   PROJECT_STATUSES,
+  BID_STATUSES,
   PROJECT_TYPES,
   REQUIRED_SERVICES,
 } from "@/config/site";
@@ -40,7 +41,6 @@ export const inquirySchema = z.object({
   estimatedBudget: str(80).optional().default(""),
   expectedStartDate: z.string().trim().max(20).optional().default(""),
   description: str(5000).min(20, "Please describe your project (at least 20 characters)"),
-  consent: z.literal(true, { message: "Please accept the privacy consent to continue" }),
   // Spam protection
   website: z.string().max(0, "Spam detected").optional().default(""),
   startedAt: z.number().optional(),
@@ -126,7 +126,7 @@ export const settingsSchema = z.object({
     phone: str(40).default(""),
     showPublicly: z.boolean().default(false),
   }),
-  headerSettings: z.object({ ctaLabel: str(40).default("Request a Quote"), showPortalLink: z.boolean().default(true) }),
+  headerSettings: z.object({ ctaLabel: str(40).default("Let's Discuss Your Project"), showPortalLink: z.boolean().default(true) }),
   footerSettings: z.object({ intro: str(600).default(""), tagline: str(160).default("") }),
   seoSettings: z.object({ defaultTitle: str(160).default(""), defaultDescription: str(320).default(""), ogImage: imageUrl.default("") }),
   policies: z.object({ privacy: str(20000).default(""), terms: str(20000).default(""), reviewed: z.boolean().default(false) }),
@@ -137,6 +137,7 @@ export const customerCreateSchema = z.object({
   name: str(120).min(2),
   email: z.string().trim().toLowerCase().email().max(200),
   companyName: str(160).default(""),
+  trade: str(80).default(""),
   phone: str(40).default(""),
   projectIds: z.array(objectId).max(50).default([]),
 });
@@ -144,6 +145,7 @@ export const customerUpdateSchema = z.object({
   name: str(120).min(2).optional(),
   email: z.string().trim().toLowerCase().email().max(200).optional(),
   companyName: str(160).optional(),
+  trade: str(80).optional(),
   phone: str(40).optional(),
   isActive: z.boolean().optional(),
 });
@@ -160,7 +162,11 @@ export const customerProjectSchema = z.object({
   customerIds: z.array(objectId).max(50).default([]),
   location: str(200).default(""),
   description: str(4000).default(""),
-  status: z.enum(PROJECT_STATUSES).default("Planning"),
+  status: z.enum(PROJECT_STATUSES).default("Open for Bids"),
+  tradesRequired: z.array(str(80)).max(30).default([]),
+  bidDueDate: optionalDate,
+  siteVisit: str(500).default(""),
+  openToAllTrades: z.boolean().default(true),
   progress: z.coerce.number().int().min(0).max(100).default(0),
   startDate: optionalDate,
   estimatedCompletionDate: optionalDate,
@@ -176,6 +182,14 @@ export const projectUpdateSchema = z.object({
   images: z.array(objectId).max(30).default([]),
   isCustomerVisible: z.boolean().default(true),
 });
+
+export const bidSchema = z.object({
+  projectId: objectId,
+  amount: z.coerce.number({ message: "Enter your bid amount" }).positive("Enter your bid amount").max(1_000_000_000),
+  notes: str(5000).default(""),
+  fileId: objectId.nullable().default(null),
+});
+export const bidStatusSchema = z.object({ status: z.enum(BID_STATUSES) });
 
 export const fileInitSchema = z.object({
   projectId: objectId,

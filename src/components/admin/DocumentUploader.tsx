@@ -27,7 +27,7 @@ export function DocumentUploader({ projectId, onUploaded, projects }: { projectI
       setProgress(0);
       const fileId = await uploadPrivateFile(file, target, "document", setProgress);
       await api("/api/admin/documents", { body: { projectId: target, fileId, title: title.trim() || file.name, category } });
-      toast.success("Document uploaded", { description: "Assigned customers can now download it." });
+      toast.success("Document uploaded", { description: "Trades who can see this tender can now download it." });
       setFile(null);
       setTitle("");
       if (input.current) input.current.value = "";
@@ -44,7 +44,7 @@ export function DocumentUploader({ projectId, onUploaded, projects }: { projectI
       {projects && (
         <FormField label="Project" htmlFor="doc-project">
           <select id="doc-project" className="field" value={target} onChange={(e) => setTarget(e.target.value)}>
-            <option value="">Select a project</option>
+            <option value="">Select a tender</option>
             {projects.map((p) => (
               <option key={p._id} value={p._id}>
                 {p.title}

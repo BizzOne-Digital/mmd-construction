@@ -30,11 +30,11 @@ function PortalMessages() {
 
   return (
     <>
-      <PageHeader title="Messages" description="Message the MMD Construction team about your projects." />
+      <PageHeader title="Tender Q&A" description="Ask questions about a tender. Questions and answers are shared with all bidders on that tender; other trades never see your company name." />
       {loading && !data ? (
         <SkeletonRows />
       ) : !data?.length ? (
-        <EmptyState title="No projects to message about" message="Messaging becomes available once a project is assigned to your account." />
+        <EmptyState title="No tenders available" message="Q&A becomes available once a tender is open to your account." />
       ) : (
         <div className="grid overflow-hidden rounded-lg border border-line bg-white shadow-card lg:grid-cols-[300px_1fr]">
           <aside className="border-b border-line lg:border-b-0 lg:border-r">
@@ -54,7 +54,7 @@ function PortalMessages() {
                 />
               </>
             ) : (
-              <p className="p-10 text-center text-sm text-muted">Select a project to view the conversation.</p>
+              <p className="p-10 text-center text-sm text-muted">Select a tender to view its Q&A.</p>
             )}
           </section>
         </div>

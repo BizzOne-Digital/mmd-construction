@@ -67,20 +67,26 @@ export function uploadImage(file: File, folder: string, onProgress?: (pct: numbe
 }
 
 /** Chunked private upload for project photos and documents. Returns the PrivateFile id. */
-export async function uploadPrivateFile(file: File, projectId: string, kind: "image" | "document", onProgress?: (pct: number) => void): Promise<string> {
+export async function uploadPrivateFile(
+  file: File,
+  projectId: string,
+  kind: "image" | "document",
+  onProgress?: (pct: number) => void,
+  base: "/api/admin/files" | "/api/portal/files" = "/api/admin/files",
+): Promise<string> {
   const toSend = kind === "image" ? await prepareImage(file) : file;
   const mimeType = toSend.type || "application/octet-stream";
-  const init = await api<{ id: string; chunkSize: number; chunkCount: number }>("/api/admin/files", {
+  const init = await api<{ id: string; chunkSize: number; chunkCount: number }>(base, {
     body: { projectId, kind, filename: toSend.name, mimeType, size: toSend.size },
   });
   try {
     for (let n = 0; n < init.chunkCount; n++) {
       const chunk = toSend.slice(n * init.chunkSize, Math.min(toSend.size, (n + 1) * init.chunkSize));
-      await api(`/api/admin/files/${init.id}?n=${n}`, { method: "PUT", raw: chunk, headers: { "Content-Type": "application/octet-stream" } });
+      await api(`${base}/${init.id}?n=${n}`, { method: "PUT", raw: chunk, headers: { "Content-Type": "application/octet-stream" } });
       onProgress?.(Math.round(((n + 1) / init.chunkCount) * 100));
     }
   } catch (e) {
-    await api(`/api/admin/files/${init.id}`, { method: "DELETE" }).catch(() => undefined);
+    await api(`${base}/${init.id}`, { method: "DELETE" }).catch(() => undefined);
     throw e;
   }
   return init.id;

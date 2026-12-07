@@ -142,7 +142,7 @@ export function Header({ logo, phone, email, ctaLabel, showPortalLink, services 
               href="/portal/login"
               className="ml-3 inline-flex items-center gap-2 rounded-[4px] border border-line px-3.5 py-2 text-sm font-semibold text-navy transition hover:border-navy"
             >
-              <UserRound className="size-4" /> Customer Portal
+              <UserRound className="size-4" /> Trade Portal
             </Link>
           )}
           <Link href="/contact" className="btn-red ml-2 !px-5 !py-2.5">
@@ -222,7 +222,7 @@ export function Header({ logo, phone, email, ctaLabel, showPortalLink, services 
                 </Link>
                 {showPortalLink && (
                   <Link href="/portal/login" className="btn-outline w-full">
-                    <UserRound className="size-4" /> Customer Portal
+                    <UserRound className="size-4" /> Trade Portal
                   </Link>
                 )}
                 <a href={telHref(phone)} className="flex items-center gap-3 pt-2 text-sm font-semibold text-ink">

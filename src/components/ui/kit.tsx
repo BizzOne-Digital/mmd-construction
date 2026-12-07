@@ -220,6 +220,13 @@ const BADGE: Record<string, string> = {
   Pending: "bg-amber-50 text-amber-800 ring-amber-200",
   Featured: "bg-red-50 text-brand-red ring-red-200",
   Sample: "bg-amber-50 text-amber-800 ring-amber-200",
+  "Open for Bids": "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  Awarded: "bg-teal-50 text-teal-700 ring-teal-200",
+  Cancelled: "bg-red-50 text-red-700 ring-red-200",
+  Submitted: "bg-blue-50 text-blue-700 ring-blue-200",
+  "Under Review": "bg-amber-50 text-amber-800 ring-amber-200",
+  Shortlisted: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  "Not Selected": "bg-slate-100 text-slate-500 ring-slate-200",
 };
 export function Badge({ children, tone }: { children: React.ReactNode; tone?: string }) {
   const key = tone ?? String(children);

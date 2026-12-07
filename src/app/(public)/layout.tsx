@@ -11,7 +11,7 @@ export default async function PublicLayout({ children }: { children: React.React
         logo={site.logo}
         phone={site.phone}
         email={site.email}
-        ctaLabel={site.headerSettings.ctaLabel || "Request a Quote"}
+        ctaLabel={site.headerSettings.ctaLabel || "Let's Discuss Your Project"}
         showPortalLink={site.headerSettings.showPortalLink !== false}
         services={services.map((s) => ({ title: s.title, slug: s.slug }))}
       />

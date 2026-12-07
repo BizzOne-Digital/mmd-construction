@@ -45,3 +45,7 @@ export function escapeRegex(s: string) {
 export function serialize<T>(doc: unknown): T {
   return JSON.parse(JSON.stringify(doc)) as T;
 }
+
+export function formatMoney(value: number) {
+  return new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 2 }).format(value);
+}

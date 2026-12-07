@@ -2,8 +2,8 @@
  * Idempotent database seed. Safe to run repeatedly: existing records are never overwritten.
  *   npm run seed
  * Seeds: site settings (verified company info), 4 page content records, 3 confirmed services,
- * and unpublished demo portfolio records (stock imagery - never published automatically).
- * Does NOT seed users, passwords, testimonials, or completed-project claims.
+ * and the published portfolio projects (client-supplied photos).
+ * Does NOT seed users, passwords, or testimonials.
  */
 import "dotenv/config";
 import { config as loadEnv } from "dotenv";
@@ -88,6 +88,10 @@ async function main() {
     console.log(`Service "${s.title}": ${r.upsertedCount ? "created" : "already present"}`);
   }
 
+  // Remove the earlier stock-image sample records (never published).
+  const removed = await PortfolioProject.deleteMany({ isDemo: true, isPublished: false, slug: /^sample-/ });
+  if (removed.deletedCount) console.log(`Removed ${removed.deletedCount} old sample project(s).`);
+
   for (const [i, p] of DEMO_PROJECTS.entries()) {
     const r = await PortfolioProject.updateOne(
       { slug: p.slug },
@@ -101,15 +105,15 @@ async function main() {
           scope: "",
           coverImage: p.coverImage,
           gallery: p.gallery,
-          isFeatured: false,
-          isPublished: false, // never publish stock imagery as MMD work
-          isDemo: true,
-          displayOrder: 100 + i,
+          isFeatured: true,
+          isPublished: true, // client-supplied photos of MMD projects
+          isDemo: false,
+          displayOrder: i,
         },
       },
       { upsert: true },
     );
-    console.log(`Demo project "${p.title}" (unpublished): ${r.upsertedCount ? "created" : "already present"}`);
+    console.log(`Project "${p.title}": ${r.upsertedCount ? "created" : "already present"}`);
   }
 
   console.log("Seed complete.");
