@@ -10,8 +10,8 @@ const DEFAULT_LOGO = "/images/brand/mmd-logo.png";
 export function Logo({ src, variant = "dark", className, priority }: { src?: string; variant?: "dark" | "light"; className?: string; priority?: boolean }) {
   const url = src && !src.includes("logo-placeholder") ? src : DEFAULT_LOGO;
   const img = (
-    <span className={cn("relative block h-12 w-[100px] sm:h-14 sm:w-[116px]", variant === "light" ? "" : className)}>
-      <Image src={url} alt="MMD Construction" fill priority={priority} sizes="120px" className="object-contain object-left" unoptimized={url.endsWith(".svg")} />
+    <span className={cn("relative block h-12 w-[150px] sm:h-14 sm:w-[170px]", variant === "light" ? "" : className)}>
+      <Image src={url} alt="MMD Construction" fill priority={priority} sizes="200px" className="object-contain object-left" unoptimized={url.endsWith(".svg")} />
     </span>
   );
   if (variant !== "light") return img;
